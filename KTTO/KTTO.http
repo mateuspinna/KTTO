@@ -1,0 +1,6 @@
+@KTTO_HostAddress = http://localhost:5171
+
+GET {{KTTO_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
