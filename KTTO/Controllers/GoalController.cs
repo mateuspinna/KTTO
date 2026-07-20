@@ -28,8 +28,6 @@ public class GoalController : ControllerBase
 				g.Name,
 				g.Description,
 				g.Deadline
-				// Futuramente aqui você pode adicionar:
-				// contagem de conhecimentos, progresso, etc.
 			})
 			.ToListAsync();
 
