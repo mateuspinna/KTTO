@@ -10,6 +10,7 @@ import ReactFlow, {
 } from 'reactflow'
 import 'reactflow/dist/style.css'
 
+
 const API_BASE = 'https://localhost:7076/api'
 
 function KnowledgePage() {
@@ -310,7 +311,15 @@ function KnowledgePage() {
                         />
                     )}
 
-                    <span className={`knowledge-title ${node.isCompleted && isLeaf ? 'completed' : ''}`}>
+                    <span
+                        className={`knowledge-title ${node.isCompleted && isLeaf ? 'completed' : ''}`}
+                        style={{ cursor: 'pointer' }}
+                        onClick={(e) => {
+                            e.stopPropagation()
+                            navigate(`/goal/${goalId}/knowledge/${node.id}`)
+                        }}
+                        title="Abrir detalhes"
+                    >
                         {node.title}
                     </span>
 

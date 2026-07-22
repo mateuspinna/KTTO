@@ -17,6 +17,39 @@ namespace KTTO.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "8.0.10");
 
+            modelBuilder.Entity("KTTO.Models.Alternative", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Explanation")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("QuestionId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId");
+
+                    b.ToTable("Alternatives");
+                });
+
             modelBuilder.Entity("KTTO.Models.Goal", b =>
                 {
                     b.Property<Guid>("Id")
@@ -73,6 +106,93 @@ namespace KTTO.Migrations
                     b.ToTable("Knowledges");
                 });
 
+            modelBuilder.Entity("KTTO.Models.Question", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Discipline")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Explanation")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("KnowledgeContentId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Statement")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Topic")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KnowledgeContentId");
+
+                    b.ToTable("Questions");
+                });
+
+            modelBuilder.Entity("KnowledgeContent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Category")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Content")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("KnowledgeId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Link")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("MaterialType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KnowledgeId");
+
+                    b.ToTable("KnowledgeContents");
+                });
+
+            modelBuilder.Entity("KTTO.Models.Alternative", b =>
+                {
+                    b.HasOne("KTTO.Models.Question", "Question")
+                        .WithMany("Alternatives")
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Question");
+                });
+
             modelBuilder.Entity("KTTO.Models.Knowledge", b =>
                 {
                     b.HasOne("KTTO.Models.Goal", "Goal")
@@ -91,6 +211,28 @@ namespace KTTO.Migrations
                     b.Navigation("Parent");
                 });
 
+            modelBuilder.Entity("KTTO.Models.Question", b =>
+                {
+                    b.HasOne("KnowledgeContent", "KnowledgeContent")
+                        .WithMany()
+                        .HasForeignKey("KnowledgeContentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("KnowledgeContent");
+                });
+
+            modelBuilder.Entity("KnowledgeContent", b =>
+                {
+                    b.HasOne("KTTO.Models.Knowledge", "Knowledge")
+                        .WithMany()
+                        .HasForeignKey("KnowledgeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Knowledge");
+                });
+
             modelBuilder.Entity("KTTO.Models.Goal", b =>
                 {
                     b.Navigation("Knowledges");
@@ -99,6 +241,11 @@ namespace KTTO.Migrations
             modelBuilder.Entity("KTTO.Models.Knowledge", b =>
                 {
                     b.Navigation("Children");
+                });
+
+            modelBuilder.Entity("KTTO.Models.Question", b =>
+                {
+                    b.Navigation("Alternatives");
                 });
 #pragma warning restore 612, 618
         }
