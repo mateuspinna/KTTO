@@ -38,6 +38,68 @@ namespace KTTO.Migrations
 
                     b.ToTable("Goals");
                 });
+
+            modelBuilder.Entity("KTTO.Models.Knowledge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("GoalId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GoalId");
+
+                    b.HasIndex("ParentId");
+
+                    b.ToTable("Knowledges");
+                });
+
+            modelBuilder.Entity("KTTO.Models.Knowledge", b =>
+                {
+                    b.HasOne("KTTO.Models.Goal", "Goal")
+                        .WithMany("Knowledges")
+                        .HasForeignKey("GoalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("KTTO.Models.Knowledge", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Goal");
+
+                    b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("KTTO.Models.Goal", b =>
+                {
+                    b.Navigation("Knowledges");
+                });
+
+            modelBuilder.Entity("KTTO.Models.Knowledge", b =>
+                {
+                    b.Navigation("Children");
+                });
 #pragma warning restore 612, 618
         }
     }

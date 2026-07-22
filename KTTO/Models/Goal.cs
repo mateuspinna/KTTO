@@ -1,4 +1,6 @@
-﻿namespace KTTO.Models;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace KTTO.Models;
 
 public class Goal
 {
@@ -10,4 +12,6 @@ public class Goal
 
     public DateOnly? Deadline { get; set; }
 
+    // Relacionamentos
+    public ICollection<Knowledge> Knowledges { get; set; } = [];
 }

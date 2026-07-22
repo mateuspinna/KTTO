@@ -17,37 +17,56 @@ public class GoalController : ControllerBase
 		_context = context;
 	}
 
-	// GET: api/goals
-	[HttpGet]
-	public async Task<ActionResult<IEnumerable<object>>> GetGoals()
-	{
-		var goals = await _context.Goals
-			.Select(g => new
-			{
-				g.Id,
-				g.Name,
-				g.Description,
-				g.Deadline
-			})
-			.ToListAsync();
+    // GET: api/goals
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<object>>> GetGoals()
+    {
+        var goals = await _context.Goals
+            .Include(g => g.Knowledges)
+            .Select(g => new
+            {
+                g.Id,
+                g.Name,
+                g.Description,
+                g.Deadline,
+                TotalKnowledges = g.Knowledges.Count,
+                CompletedKnowledges = g.Knowledges.Count(k => k.IsCompleted),
+                Progress = g.Knowledges.Any()
+                    ? (int)Math.Round((double)g.Knowledges.Count(k => k.IsCompleted) / g.Knowledges.Count() * 100)
+                    : 0
+            })
+            .ToListAsync();
 
-		return Ok(goals);
-	}
+        return Ok(goals);
+    }
 
-	// GET: api/goals/{id}
-	[HttpGet("{id}")]
-	public async Task<ActionResult<Goal>> GetGoal(Guid id)
-	{
-		var goal = await _context.Goals.FindAsync(id);
+    // GET: api/goals/{id}
+    [HttpGet("{id}")]
+    public async Task<ActionResult<object>> GetGoal(Guid id)
+    {
+        var goal = await _context.Goals
+            .Include(g => g.Knowledges)
+            .FirstOrDefaultAsync(g => g.Id == id);
 
-		if (goal == null)
-			return NotFound();
+        if (goal == null)
+            return NotFound();
 
-		return Ok(goal);
-	}
+        return Ok(new
+        {
+            goal.Id,
+            goal.Name,
+            goal.Description,
+            goal.Deadline,
+            TotalKnowledges = goal.Knowledges.Count,
+            CompletedKnowledges = goal.Knowledges.Count(k => k.IsCompleted),
+            Progress = goal.Knowledges.Any()
+                ? (int)Math.Round((double)goal.Knowledges.Count(k => k.IsCompleted) / goal.Knowledges.Count() * 100)
+                : 0
+        });
+    }
 
-	// POST: api/goals
-	[HttpPost]
+    // POST: api/goals
+    [HttpPost]
 	public async Task<ActionResult<Goal>> CreateGoal([FromBody] CreateGoalDto dto)
 	{
 		var goal = new Goal
