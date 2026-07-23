@@ -101,18 +101,41 @@ public class GoalController : ControllerBase
 		return NoContent();
 	}
 
-	// DELETE: api/goals/{id}
-	[HttpDelete("{id}")]
-	public async Task<IActionResult> DeleteGoal(Guid id)
-	{
-		var goal = await _context.Goals.FindAsync(id);
+    // DELETE: api/goals/{id}
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteGoal(Guid id)
+    {
+        var goal = await _context.Goals
+            .Include(g => g.Knowledges)
+            .FirstOrDefaultAsync(g => g.Id == id);
 
-		if (goal == null)
-			return NotFound();
+        if (goal == null)
+            return NotFound();
 
-		_context.Goals.Remove(goal);
-		await _context.SaveChangesAsync();
+        // Remove manualmente todos os conhecimentos (e seus filhos em cascata)
+        foreach (var knowledge in goal.Knowledges.ToList())
+        {
+            await DeleteKnowledgeRecursive(knowledge);
+        }
 
-		return NoContent();
-	}
+        _context.Goals.Remove(goal);
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
+
+    private async Task DeleteKnowledgeRecursive(Knowledge knowledge)
+    {
+        // Busca filhos
+        var children = await _context.Knowledges
+            .Where(k => k.ParentId == knowledge.Id)
+            .ToListAsync();
+
+        foreach (var child in children)
+        {
+            await DeleteKnowledgeRecursive(child);
+        }
+
+        _context.Knowledges.Remove(knowledge);
+    }
 }

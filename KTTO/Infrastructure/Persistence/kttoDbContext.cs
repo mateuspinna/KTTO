@@ -24,7 +24,7 @@ public class KttoDbContext : DbContext
             .HasOne(k => k.Parent)
             .WithMany(k => k.Children)
             .HasForeignKey(k => k.ParentId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<Knowledge>()
             .HasOne(k => k.Goal)
